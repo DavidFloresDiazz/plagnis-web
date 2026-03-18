@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>PLAGNIS — Deteccion inteligente de plagas e incendios</title>
+        <link href="../Documents/Pinegrow%20Projects/Plain-HTML-20260318-203658/css/theme.css" rel="stylesheet" type="text/css">
+        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <style>:root { --bg: #080f09; --bg2: #0d1a0e; --bg3: #121f13; --green: #2d7a32; --green-lt: #4caf50; --lime: #a8d545; --lime-dim: #7aa832; --orange: #ff6b35; --orange-lt: #ffaa6b; --cream: #e8ecd8; --grey: #7a8c7a; --white: #f5f7f2; --mono: 'DM Mono',monospace; --sans: 'DM Sans',sans-serif; --display: 'Syne',sans-serif; } *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } html { scroll-behavior: smooth; } body { background: var(--bg); color: var(--cream); font-family: var(--sans); font-weight: 300; overflow-x: hidden; cursor: none; } .cursor { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; width: 12px; height: 12px; background: var(--lime); border-radius: 50%; transform: translate(-50%,-50%); transition: transform .08s,width .2s,height .2s; mix-blend-mode: exclusion; } .cursor-ring { position: fixed; top: 0; left: 0; z-index: 9998; pointer-events: none; width: 36px; height: 36px; border: 1px solid var(--lime); border-radius: 50%; transform: translate(-50%,-50%); transition: transform .18s ease,width .25s,height .25s,opacity .25s; opacity: .5; } .cursor.hover { width: 20px; height: 20px; } .cursor-ring.hover { width: 56px; height: 56px; opacity: .2; } nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 4rem; background: linear-gradient(to bottom,rgba(8,15,9,.95) 0%,transparent 100%); backdrop-filter: blur(8px); transition: background .3s; } .nav-logo { font-family: var(--display); font-size: 1.5rem; font-weight: 800; letter-spacing: .15em; color: var(--white); text-decoration: none; } .nav-logo span { color: var(--lime); } .nav-links { display: flex; gap: 2.5rem; list-style: none; } .nav-links a { font-family: var(--mono); font-size: .72rem; color: var(--grey); text-decoration: none; letter-spacing: .1em; text-transform: uppercase; transition: color .2s; } .nav-links a:hover { color: var(--lime); } .nav-cta { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding: .6rem 1.4rem; border: 1px solid var(--lime); color: var(--lime); text-decoration: none; transition: background .2s,color .2s; } .nav-cta:hover { background: var(--lime); color: var(--bg); } #hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 0 4rem; overflow: hidden; } #hero-canvas { position: absolute; inset: 0; z-index: 0; opacity: .45; } .hero-content { position: relative; z-index: 2; max-width: 860px; } .hero-tag { font-family: var(--mono); font-size: .72rem; color: var(--lime); letter-spacing: .18em; text-transform: uppercase; margin-bottom: 1.8rem; display: flex; align-items: center; gap: .8rem; } .hero-tag::before { content: ''; display: inline-block; width: 32px; height: 1px; background: var(--lime); } h1 { font-family: var(--display); font-size: clamp(3.5rem,7.5vw,7rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; color: var(--white); margin-bottom: 2rem; } h1 em { font-style: normal; color: var(--lime); display: block; } .hero-sub { font-size: 1.15rem; font-weight: 300; color: var(--grey); max-width: 560px; line-height: 1.7; margin-bottom: 3rem; } .hero-actions { display: flex; gap: 1.2rem; align-items: center; } .btn-primary { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 1rem 2.2rem; background: var(--lime); color: var(--bg); text-decoration: none; font-weight: 500; transition: background .2s,transform .15s; } .btn-primary:hover { background: #c5f55a; transform: translateY(-2px); } .btn-ghost { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 1rem 2.2rem; border: 1px solid var(--grey); color: var(--grey); text-decoration: none; transition: border-color .2s,color .2s; } .btn-ghost:hover { border-color: var(--cream); color: var(--cream); } .hero-stats { position: absolute; right: 4rem; bottom: 8rem; z-index: 2; display: flex; flex-direction: column; gap: 1.4rem; opacity: 0; animation: fadeUp .8s 1.2s forwards; } .hero-stat { text-align: right; border-right: 2px solid var(--lime); padding-right: 1.2rem; } .hero-stat-num { font-family: var(--display); font-size: 2.4rem; font-weight: 800; color: var(--white); line-height: 1; } .hero-stat-num span { color: var(--lime); font-size: 1.4rem; } .hero-stat-label { font-family: var(--mono); font-size: .65rem; color: var(--grey); letter-spacing: .1em; text-transform: uppercase; margin-top: .2rem; } .esa-badge { position: absolute; bottom: 2.5rem; left: 4rem; z-index: 2; display: flex; align-items: center; gap: .8rem; font-family: var(--mono); font-size: .65rem; color: var(--orange-lt); letter-spacing: .12em; text-transform: uppercase; opacity: 0; animation: fadeUp .6s 1.6s forwards; } .esa-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse-orange 1.8s infinite; } @keyframes pulse-orange{ 0% {  box-shadow: 0 0 0 0 rgba(255,107,53,.6); }  70% {  box-shadow: 0 0 0 10px rgba(255,107,53,0); }  100% {  box-shadow: 0 0 0 0 rgba(255,107,53,0); } } section { padding: 7rem 4rem; } .section-label { font-family: var(--mono); font-size: .68rem; color: var(--lime); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .7rem; } .section-label::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--lime); } h2 { font-family: var(--display); font-size: clamp(2.4rem,4vw,3.8rem); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--white); margin-bottom: 1.5rem; } h2 strong { color: var(--lime); font-weight: 800; } #problema { background: var(--bg2); } .problema-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 3.5rem; } .stat-card { padding: 3.5rem 3rem; background: var(--bg3); position: relative; overflow: hidden; } .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; } .stat-card.fire::before { background: var(--orange); } .stat-card.crop::before { background: var(--lime); } .stat-card-icon { font-size: 2.8rem; margin-bottom: 1.5rem; display: block; } .stat-num { font-family: var(--display); font-size: clamp(3.5rem,6vw,5.5rem); font-weight: 800; line-height: 1; margin-bottom: .5rem; } .stat-card.fire .stat-num { color: var(--orange); } .stat-card.crop .stat-num { color: var(--lime); } .stat-desc { font-size: 1.05rem; color: var(--grey); line-height: 1.6; max-width: 380px; } .stat-sub { font-family: var(--mono); font-size: .72rem; color: var(--orange-lt); letter-spacing: .08em; margin-top: .8rem; } .stat-card.crop .stat-sub { color: var(--lime-dim); } .problema-quote { margin-top: 2px; padding: 3rem; background: var(--green); display: flex; align-items: center; gap: 2rem; grid-column: span 2; } .quote-mark { font-family: var(--display); font-size: 5rem; color: var(--lime); line-height: .8; flex-shrink: 0; opacity: .5; } .quote-text { font-family: var(--display); font-size: clamp(1.3rem,2.2vw,1.9rem); font-weight: 600; color: var(--white); line-height: 1.3; } .quote-attr { font-family: var(--mono); font-size: .65rem; color: var(--lime); letter-spacing: .12em; text-transform: uppercase; margin-top: .8rem; } #producto { background: var(--bg); } .producto-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; margin-top: 3.5rem; } .producto-visual { position: sticky; top: 6rem; } .node-diagram { position: relative; width: 100%; aspect-ratio: 1; max-width: 440px; } .node-outer { position: absolute; inset: 0; border: 1px solid rgba(168,213,69,.15); border-radius: 50%; animation: spin-slow 30s linear infinite; } .node-mid { position: absolute; inset: 14%; border: 1px solid rgba(168,213,69,.12); border-radius: 50%; animation: spin-slow 18s linear infinite reverse; } .node-core { position: absolute; inset: 28%; background: var(--bg3); border: 1px solid var(--green); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 60px rgba(45,122,50,.25),inset 0 0 30px rgba(45,122,50,.1); } .node-icon { font-size: 3.5rem; } .sensor-tag { position: absolute; font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lime); white-space: nowrap; display: flex; align-items: center; gap: .4rem; } .sensor-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); animation: blink 2s infinite; } @keyframes blink{ 0%, 100% {  opacity: 1; }  50% {  opacity: .2; } } @keyframes spin-slow{ from {  transform: rotate(0deg); }  to {  transform: rotate(360deg); } } .node-specs { margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; } .spec-item { padding: 1rem 1.2rem; background: var(--bg3); border-left: 2px solid var(--bg3); transition: border-color .2s; } .spec-item:hover { border-color: var(--lime); } .spec-key { font-family: var(--mono); font-size: .6rem; color: var(--grey); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .3rem; } .spec-val { font-size: .9rem; color: var(--white); } .features-list { display: flex; flex-direction: column; gap: 0; } .feature-item { padding: 1.8rem 0; border-bottom: 1px solid rgba(255,255,255,.06); display: flex; gap: 1.5rem; align-items: flex-start; opacity: 0; transform: translateX(20px); transition: opacity .5s,transform .5s; } .feature-item.visible { opacity: 1; transform: translateX(0); } .feature-num { font-family: var(--mono); font-size: .65rem; color: var(--lime-dim); letter-spacing: .1em; flex-shrink: 0; margin-top: .2rem; } .feature-title { font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: .4rem; } .feature-desc { font-size: .9rem; color: var(--grey); line-height: 1.6; } .feature-badge { display: inline-block; font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .6rem; background: rgba(168,213,69,.12); color: var(--lime); border: 1px solid rgba(168,213,69,.25); margin-top: .5rem; } #diferenciacion { background: var(--bg2); } .compare-table { margin-top: 3.5rem; border: 1px solid rgba(255,255,255,.06); overflow: hidden; } .compare-header { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr; background: var(--bg3); padding: 1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.06); } .compare-header span { font-family: var(--mono); font-size: .65rem; color: var(--grey); letter-spacing: .12em; text-transform: uppercase; } .compare-row { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr; padding: 1.2rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,.04); align-items: center; transition: background .2s; position: relative; } .compare-row:hover { background: rgba(255,255,255,.02); } .compare-row.highlight { background: rgba(45,122,50,.15); border: 1px solid rgba(168,213,69,.2); } .compare-sol { font-size: .95rem; color: var(--cream); } .compare-row.highlight .compare-sol { color: var(--white); font-weight: 500; } .compare-price { font-family: var(--display); font-size: 1.3rem; font-weight: 800; color: var(--white); } .compare-row.highlight .compare-price { color: var(--lime); font-size: 1.6rem; } .compare-price.danger { color: var(--orange); } .pill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: .6rem; letter-spacing: .08em; padding: .25rem .65rem; border-radius: 999px; } .pill.no { background: rgba(255,80,60,.12); color: #ff6b5a; border: 1px solid rgba(255,80,60,.2); } .pill.yes { background: rgba(168,213,69,.12); color: var(--lime); border: 1px solid rgba(168,213,69,.25); } .pill.warn { background: rgba(255,170,70,.12); color: var(--orange-lt); border: 1px solid rgba(255,170,70,.25); } #negocio { background: var(--bg); } .negocio-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; margin-top: 3.5rem; } .hw-card { background: var(--bg3); border: 1px solid rgba(255,255,255,.06); padding: 2.5rem; height: fit-content; position: sticky; top: 6rem; } .hw-label { font-family: var(--mono); font-size: .6rem; color: var(--grey); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .5rem; } .hw-price { font-family: var(--display); font-size: 3.2rem; font-weight: 800; color: var(--white); line-height: 1; } .hw-price sub { font-size: 1rem; color: var(--grey); font-weight: 300; } .hw-sep { height: 1px; background: rgba(255,255,255,.07); margin: 1.5rem 0; } .hw-cost-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; } .hw-cost-key { font-family: var(--mono); font-size: .68rem; color: var(--grey); } .hw-cost-val { font-family: var(--mono); font-size: .68rem; color: var(--cream); } .hw-arrow { display: flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .68rem; color: var(--grey); margin: 1.5rem 0; text-transform: uppercase; letter-spacing: .08em; } .plans-grid { display: flex; flex-direction: column; gap: 1.5rem; } .plan-card { background: var(--bg3); border: 1px solid rgba(255,255,255,.06); padding: 2rem 2.5rem; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; transition: border-color .2s,transform .2s; position: relative; overflow: hidden; } .plan-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; } .plan-card.basic::before { background: var(--green-lt); } .plan-card.mid::before { background: var(--lime-dim); } .plan-card.premium::before { background: var(--lime); } .plan-card.premium { border-color: rgba(168,213,69,.25); background: rgba(45,122,50,.1); } .plan-card:hover { transform: translateX(4px); border-color: rgba(255,255,255,.12); } .plan-name { font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: .4rem; } .plan-features { display: flex; flex-direction: column; gap: .25rem; } .plan-feature { font-size: .82rem; color: var(--grey); display: flex; align-items: center; gap: .5rem; } .plan-feature::before { content: '--'; color: rgba(255,255,255,.15); } .plan-card.premium .plan-feature::before { content: 'OK'; color: var(--lime); } .plan-right { text-align: right; } .plan-price { font-family: var(--display); font-size: 2.4rem; font-weight: 800; color: var(--white); line-height: 1; } .plan-period { font-family: var(--mono); font-size: .6rem; color: var(--grey); letter-spacing: .1em; text-transform: uppercase; margin-top: .2rem; } .plan-margin { display: inline-block; font-family: var(--mono); font-size: .62rem; padding: .2rem .6rem; background: rgba(168,213,69,.1); color: var(--lime); border: 1px solid rgba(168,213,69,.2); margin-top: .5rem; letter-spacing: .08em; } .margin-bar-wrap { grid-column: span 2; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.05); display: flex; align-items: center; gap: 1rem; } .margin-bar-label { font-family: var(--mono); font-size: .6rem; color: var(--grey); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; } .margin-bar-track { flex: 1; height: 4px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; } .margin-bar-fill { height: 100%; background: var(--lime); border-radius: 2px; width: 0; transition: width 1.2s ease; } .scale-callout { margin-top: 1.5rem; padding: 1.5rem 2rem; background: rgba(45,122,50,.12); border: 1px solid rgba(168,213,69,.15); border-left: 3px solid var(--lime); } .scale-callout p { font-size: .88rem; color: var(--grey); line-height: 1.6; } .scale-callout strong { color: var(--lime); } #clientes { background: var(--bg2); } .clientes-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 3.5rem; } .cliente-card { padding: 2rem 1.5rem; background: var(--bg3); border: 1px solid rgba(255,255,255,.05); transition: border-color .2s,transform .2s; } .cliente-card:hover { border-color: rgba(168,213,69,.2); transform: translateY(-4px); } .cliente-icon { font-size: 2.2rem; margin-bottom: 1rem; display: block; } .cliente-title { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: .5rem; } .cliente-desc { font-size: .82rem; color: var(--grey); line-height: 1.5; } .gtm-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: rgba(255,255,255,.04); } .gtm-step { background: var(--bg); padding: 2rem 1.8rem; position: relative; } .gtm-step-num { font-family: var(--mono); font-size: 2rem; font-weight: 500; color: rgba(168,213,69,.1); position: absolute; top: 1.2rem; right: 1.5rem; line-height: 1; } .gtm-step-title { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: .5rem; } .gtm-step-desc { font-size: .82rem; color: var(--grey); line-height: 1.5; } #validacion { background: var(--bg); text-align: center; padding-top: 5rem; padding-bottom: 5rem; } .validation-inner { max-width: 720px; margin: 0 auto; } .validation-big { font-size: 1.05rem; color: var(--grey); line-height: 1.8; margin-top: 2rem; } .press-logos { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 3rem; } .press-logo { font-family: var(--mono); font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); border: 1px solid rgba(255,255,255,.1); padding: .5rem 1.2rem; transition: color .2s,border-color .2s; } .press-logo:hover { color: var(--cream); border-color: rgba(255,255,255,.25); } #contacto { background: var(--green); padding: 7rem 4rem; position: relative; overflow: hidden; } #contacto::before { content: 'PLAGNIS'; position: absolute; right: -2rem; top: 50%; transform: translateY(-50%); font-family: var(--display); font-size: 18vw; font-weight: 800; color: rgba(0,0,0,.12); line-height: 1; pointer-events: none; white-space: nowrap; } .cta-inner { position: relative; z-index: 2; max-width: 640px; } #contacto .section-label { color: var(--lime); } #contacto .section-label::before { background: var(--lime); } #contacto h2 { color: var(--white); } #contacto h2 strong { color: var(--lime); } #contacto p { font-size: 1.05rem; color: rgba(255,255,255,.75); line-height: 1.7; margin-bottom: 2.5rem; max-width: 480px; } .cta-links { display: flex; gap: 1.2rem; flex-wrap: wrap; } .btn-white { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 1rem 2.2rem; background: var(--white); color: var(--bg); text-decoration: none; font-weight: 500; transition: background .2s,transform .15s; } .btn-white:hover { background: var(--lime); transform: translateY(-2px); } .btn-outline-white { font-family: var(--mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 1rem 2.2rem; border: 1px solid rgba(255,255,255,.5); color: rgba(255,255,255,.8); text-decoration: none; transition: background .2s,color .2s; } .btn-outline-white:hover { background: rgba(255,255,255,.1); color: #fff; } footer { background: var(--bg); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.05); } .footer-logo { font-family: var(--display); font-size: 1.1rem; font-weight: 800; color: var(--grey); letter-spacing: .15em; } .footer-logo span { color: var(--lime); } .footer-info { font-family: var(--mono); font-size: .62rem; color: var(--grey); letter-spacing: .1em; text-align: right; line-height: 1.8; } @keyframes fadeUp{ from {  opacity: 0;  transform: translateY(24px); }  to {  opacity: 1;  transform: translateY(0); } } .anim-hero-1 { opacity: 0; animation: fadeUp .7s .2s forwards; } .anim-hero-2 { opacity: 0; animation: fadeUp .7s .45s forwards; } .anim-hero-3 { opacity: 0; animation: fadeUp .7s .7s forwards; } .anim-hero-4 { opacity: 0; animation: fadeUp .7s .9s forwards; } .data-ticker { background: rgba(0,0,0,.4); border-bottom: 1px solid rgba(168,213,69,.1); padding: .5rem 0; overflow: hidden; white-space: nowrap; } .ticker-inner { display: inline-block; animation: ticker-scroll 32s linear infinite; font-family: var(--mono); font-size: .65rem; color: var(--grey); letter-spacing: .1em; } .ticker-inner .green { color: var(--lime); } .ticker-inner .orange { color: var(--orange-lt); } @keyframes ticker-scroll{ from {  transform: translateX(100vw); }  to {  transform: translateX(-100%); } } @media (max-width:900px){ nav {  padding: 1.2rem 1.5rem; }  .nav-links {  display: none; }  section {  padding: 5rem 1.5rem; }  #hero {  padding: 6rem 1.5rem 4rem; }  .hero-stats {  display: none; }  .problema-grid {  grid-template-columns: 1fr; }  .problema-quote {  grid-column: span 1; }  .producto-layout {  grid-template-columns: 1fr; }  .producto-visual {  position: static; }  .clientes-grid {  grid-template-columns: 1fr 1fr; }  .gtm-strip {  grid-template-columns: 1fr 1fr; }  .negocio-layout {  grid-template-columns: 1fr; }  .hw-card {  position: static; }  footer {  flex-direction: column;  gap: 1rem;  text-align: center; }  .footer-info {  text-align: center; }  #contacto {  padding: 5rem 1.5rem; }  .cta-links {  flex-direction: column; } }</style>
+    </head>
+    <body>
+        <div class="cursor" id="cursor"></div>
+        <div class="cursor-ring" id="cursorRing"></div>
+        <nav>
+            <a class="nav-logo" href="#"><span>P</span>LAGNIS</a>
+            <ul class="nav-links">
+                <li>
+                    <a href="#producto">Producto</a>
+                </li>
+                <li>
+                    <a href="#diferenciacion">Ventaja</a>
+                </li>
+                <li>
+                    <a href="#negocio">Modelo</a>
+                </li>
+                <li>
+                    <a href="#clientes">Clientes</a>
+                </li>
+            </ul>
+            <a class="nav-cta" href="#contacto">Prueba gratuita</a>
+        </nav>
+        <div style="height:32px"></div>
+        <div class="data-ticker">
+            <span class="ticker-inner">&nbsp;&nbsp;&nbsp;&nbsp;<span class="green">&#9679; NODO-001</span> &middot; T&ordf; 22.4&deg;C &middot; Humedad 68% &middot; GPS 40.5793&deg;N, 4.1293&deg;W &middot; Estado: OK &nbsp;&nbsp;&nbsp;<span class="orange">&#9650; ALERTA</span> &middot; Pulg&oacute;n detectado en parcela B-04 &middot; Afectaci&oacute;n ~14% &middot; Acci&oacute;n recomendada &nbsp;&nbsp;&nbsp;<span class="green">&#9679; NODO-007</span> &middot; &Iacute;ndice riesgo incendio: 2.3/10 (BAJO) &middot; Viento 12 km/h &nbsp;&nbsp;&nbsp;<span class="green">&#9679; NODO-013</span> &middot; T&ordf; 24.1&deg;C &middot; Humedad 54% &middot; Sin anomal&iacute;as &nbsp;&nbsp;&nbsp;<span class="green">&#9679; SISTEMA PLAGNIS</span> &middot; 42 nodos activos &middot; Uptime 99.8%</span>
+        </div>
+        <section id="hero">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-content">
+                <div class="hero-tag anim-hero-1">Sistema IoT agr&iacute;cola &middot; Validado en Competici&oacute;n CANSAT 24-25</div>
+                <h1 class="anim-hero-2">Detecci&oacute;n<br><em>inteligente</em> de campo</h1>
+                <p class="hero-sub anim-hero-3">Un nodo solar aut&oacute;nomo del tama&ntilde;o de una lata que detecta plagas e &iacute;ndice de riesgo de incendio en tiempo real, disponible con 4G y LoRaWAN junto a an&aacute;lisis por inteligencia artificial.</p>
+                <div class="hero-actions anim-hero-4">
+                    <a class="btn-primary" href="#contacto">Solicitar prueba 60 d&iacute;as</a>
+                    <a class="btn-ghost" href="#producto">Ver el producto</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-num">39<span>,99&euro;</span>
+                    </div>
+                    <div class="hero-stat-label">Precio de entrada</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-num">4G<span>+LoRa</span>
+                    </div>
+                    <div class="hero-stat-label">Conectividad doble</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-num">&infin;</div>
+                    <div class="hero-stat-label">Autonom&iacute;a solar</div>
+                </div>
+            </div>
+            <div class="esa-badge">
+                <span class="esa-dot"></span>Prototipo validado en competici&oacute;n nacional ESA &middot; IES El Escorial
+            </div>
+        </section>
+        <section id="problema">
+            <div class="section-label">El problema</div>
+            <h2>El campo espa&ntilde;ol<br>pierde por <strong>no ver</strong></h2>
+            <div class="problema-grid">
+                <div class="stat-card fire">
+                    <div class="stat-num">350.000 ha</div>
+                    <p class="stat-desc">arrasadas por incendios forestales en el &uacute;ltimo verano en Espa&ntilde;a</p>
+                    <div class="stat-sub">= Superficie total de la isla de Mallorca</div>
+                </div>
+                <div class="stat-card crop">
+                    <div class="stat-num">30%</div>
+                    <p class="stat-desc">de la cosecha se pierde cada a&ntilde;o por plagas no detectadas a tiempo</p>
+                    <div class="stat-sub">Coste promedio: 2.400 &euro;/ha en p&eacute;rdidas fitosanitarias</div>
+                </div>
+                <div class="problema-quote">
+                    <div class="quote-mark">&ldquo;</div>
+                    <div>
+                        <div class="quote-text">Somos estudiantes de Bachillerato y hemos encontrado la soluci&oacute;n.
+</div>
+                        <div class="quote-attr">Equipo RASA JC &middot; IES El Escorial &middot; Madrid</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="producto">
+            <div class="section-label">El producto</div>
+            <h2>PLAGNIS <strong>Node</strong></h2>
+            <div class="producto-layout">
+                <div class="producto-visual">
+                    <div class="node-diagram">
+                        <div class="node-outer"></div>
+                        <div class="node-mid"></div>
+                        <div class="node-core">
+                            <span class="node-icon">&#127807;</span>
+                        </div>
+                        <div class="sensor-tag" style="top:-1%;left:55%">
+                            <span class="sensor-dot"></span>4G &middot; LoRa
+                        </div>
+                        <div class="sensor-tag" style="top:22%;left:72%">
+                            <span class="sensor-dot"></span>GPS
+                        </div>
+                        <div class="sensor-tag" style="top:62%;left:97.5%">
+                            <span class="sensor-dot"></span>C&aacute;mara RGB
+                        </div>
+                        <div class="sensor-tag" style="top:84.5%;left:52%">
+                            <span class="sensor-dot"></span>Planeres Solares
+                        </div>
+                        <div class="sensor-tag" style="top:94%;left:28%">
+                            <span class="sensor-dot"></span>Sensores
+                        </div>
+                        <div class="sensor-tag" style="top:62%;left:1.1%">
+                            <span class="sensor-dot"></span>ESP32-S3
+                        </div>
+                        <div class="sensor-tag" style="top:22%;left:7.25%">
+                            <span class="sensor-dot"></span>IP65
+                        </div>
+                    </div>
+                </div>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-num">01</div>
+                        <div>
+                            <div class="feature-title">PCB propia dise&ntilde;ada en KiCad</div>
+                            <div class="feature-desc">El equipo RASA JC diseñó la placa desde cero integrando ESP32-S3, módulos 4G y LoRa, sensores ambientales (Tª, humedad, presión, luminosidad), GPS y cámara RGB.&nbsp;</div>
+                            <span class="feature-badge">Diseño propio</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-num">02</div>
+                        <div>
+                            <div class="feature-title">Conectividad dual: 4G primario, LoRa como alternativo</div>
+                            <div class="feature-desc">4G-LTE como canal principal con SIM integrada (1NCE, 10 a&ntilde;os). LoRaWAN se activa autom&aacute;ticamente en zonas sin cobertura m&oacute;vil, con alcance de hasta 20 km sin infraestructura adicional.</div>
+                            <span class="feature-badge">Sin punto ciego en Espa&ntilde;a</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-num">03</div>
+                        <div>
+                            <div class="feature-title">Análisis con IA y Algoritmo Único</div>
+                            <div class="feature-desc">Contamos con un modelo de Machine Learning entrenado con imágenes propias de la competición CanSat, el cual detecta pulgón, caracoles y hongos con porcentaje de afectación. Gracias a la realización de un algoritmo que funciona de manera integra en nuestra aplicación de escritorio, generamos índice de riesgo de incendio en tiempo real combinando varios parámetros como la Tª y la humedad relativa del aire.</div>
+                            <span class="feature-badge">Entrenado con datos reales de campo</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-num">04</div>
+                        <div>
+                            <div class="feature-title">Autónomo</div>
+                            <div class="feature-desc">Sin red eléctrica. Sin WiFi de la finca. El nodo se instala en cualquier parcela o zona forestal y opera completamente solo. Se coloca, se enciende y no se vuelve a tocar gracias a las placas solares incorporadas y a la alta capacidad de las baterias instaladas en el nodo.</div>
+                            <span class="feature-badge">Autonom&iacute;a ilimitada</span>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-num">05</div>
+                        <div>
+                            <div class="feature-title">Plataforma SaaS: app m&oacute;vil + escritorio + alertas</div>
+                            <div class="feature-desc">Contamos con aplicaciones Android y de escritorio en las cuales hay un panel de gestión de flota de nodos, alertas automaticas al movil y mapa de riesgo de incencio.&nbsp;</div>
+                            <span class="feature-badge">App propia &middot; Alertas autom&aacute;ticas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="diferenciacion">
+            <div class="section-label">Ventaja competitiva</div>
+            <h2>50&times; más barato.<br><strong>Más completo.</strong></h2>
+            <div class="compare-table">
+                <div class="compare-header">
+                    <span>Soluci&oacute;n</span>
+                    <span>Precio entrada</span>
+                    <span>Cobertura remota</span>
+                    <span>IA de plagas</span>
+                </div>
+                <div class="compare-row">
+                    <span class="compare-sol">Drones agrícolas profesionales</span>
+                    <span class="compare-price danger">+15.000 &euro;</span>
+                    <span><span class="pill no">No aplica</span></span>
+                    <span><span class="pill no">No</span></span>
+                </div>
+                <div class="compare-row">
+                    <span class="compare-sol">Estación IoT fija industrial</span>
+                    <span class="compare-price" style="color:var(--orange-lt)">2.000&ndash;5.000 &euro;</span>
+                    <span><span class="pill no">Sin 4G/LoRa</span></span>
+                    <span><span class="pill no">No</span></span>
+                </div>
+                <div class="compare-row">
+                    <span class="compare-sol">Telectección satelital (Sentinel Hub)</span>
+                    <span class="compare-price" style="color:var(--grey);font-size:1rem;font-weight:400">Suscripci&oacute;n</span>
+                    <span><span class="pill warn">Retraso de 5 días</span></span>
+                    <span><span class="pill no">No</span></span>
+                </div>
+                <div class="compare-row highlight">
+                    <span class="compare-sol">PLAGNIS Node</span>
+                    <span class="compare-price">39,99 &euro;</span>
+                    <span><span class="pill yes">4G + LoRa</span></span>
+                    <span><span class="pill yes">En Tiempo Real</span></span>
+                </div>
+            </div>
+        </section>
+        <section id="negocio">
+            <div class="section-label">Modelo de negocio</div>
+            <h2>El hardware es la<br><strong>puerta de entrada</strong></h2>
+            <div class="negocio-layout">
+                <div>
+                    <div class="hw-card">
+                        <div class="hw-label">Hardware &middot; precio venta</div>
+                        <div class="hw-price">39<sub>,99 &euro;</sub>
+                        </div>
+                        <div class="hw-sep"></div>
+                        <a class="plan-feature">Diseño Único </a>
+                        <a class="plan-feature">El Más Económico </a>
+                        <a class="plan-feature"> Cobertura Total de España</a>
+                        <a class="plan-feature"> Potencia</a>
+                        <a class="plan-feature"> Adaptación</a>
+                        <div class="hw-sep"></div>
+                    </div>
+                </div>
+                <div class="plans-grid">
+                    <div class="plan-card basic">
+                        <div>
+                            <div class="plan-name">Plan B&aacute;sico</div>
+                            <div class="plan-features">
+                                <div class="plan-feature">Datos de sensores en tiempo real</div>
+                                <div class="plan-feature">App m&oacute;vil + escritorio</div>
+                                <div class="plan-feature">Alertas autom&aacute;ticas push</div>
+                                <div class="plan-feature">An&aacute;lisis de imagen por uso/pack</div>
+                            </div>
+                        </div>
+                        <div class="plan-right">
+                            <div class="plan-price">11<small style="font-size:1rem">,99&euro;</small>
+                            </div>
+                            <div class="plan-period">/MES</div>
+                        </div>
+                    </div>
+                    <div class="plan-card mid">
+                        <div>
+                            <div class="plan-name">Plan Intermedio</div>
+                            <div class="plan-features">
+                                <div class="plan-feature">Todo lo del plan B&aacute;sico</div>
+                                <div class="plan-feature">Mapa de riesgo de incendio</div>
+                                <div class="plan-feature">Hist&oacute;rico extendido 6 meses</div>
+                                <div class="plan-feature">An&aacute;lisis de imagen por uso/pack</div>
+                            </div>
+                        </div>
+                        <div class="plan-right">
+                            <div class="plan-price">16<small style="font-size:1rem">,99&euro;</small>
+                            </div>
+                            <div class="plan-period">/mes</div>
+                        </div>
+                    </div>
+                    <div class="plan-card premium">
+                        <div>
+                            <div class="plan-name">Plan Premium &#10022;</div>
+                            <div class="plan-features">
+                                <div class="plan-feature">Todo lo del plan Intermedio</div>
+                                <div class="plan-feature">An&aacute;lisis de imagen ILIMITADOS</div>
+                                <div class="plan-feature">Soporte IA integrado en app</div>
+                                <div class="plan-feature">Atenci&oacute;n humana prioritaria</div>
+                            </div>
+                        </div>
+                        <div class="plan-right">
+                            <div class="plan-price">24<small style="font-size:1rem">,99&euro;</small>
+                            </div>
+                            <div class="plan-period">/mes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="clientes">
+            <div class="section-label">Clientes y tracci&oacute;n</div>
+            <h2>&iquest;A qui&eacute;n y<br><strong>c&oacute;mo llegamos?</strong></h2>
+            <div class="clientes-grid">
+                <div class="cliente-card">
+                    <div class="cliente-title">Cooperativas agr&iacute;colas</div>
+                    <div class="cliente-desc">Mercado Amplio en Castilla-La Mancha y Madrid.</div>
+                </div>
+                <div class="cliente-card">
+                    <div class="cliente-title">Gestores forestales</div>
+                    <div class="cliente-desc">Propietarios y gestores de fincas privadas y públicas valoran conectividad autónoma y alertas tempranas de incendio.</div>
+                </div>
+                <div class="cliente-card">
+                    <div class="cliente-title">Administraciones p&uacute;blicas</div>
+                    <div class="cliente-desc">Planes en el futuro de colaborar con SEPRONA y La Consejería de Medio Ambiente aportando datos de campo para prevención de incendios y plagas.</div>
+                </div>
+                <div class="cliente-card">
+                    <div class="cliente-title">Aseguradoras agr&iacute;colas</div>
+                    <div class="cliente-desc">Los datos no se pueden refutar. Los parametros recogidos se pueden utilizar como peritaje para las aseguradoras.&nbsp;</div>
+                </div>
+            </div>
+            <div class="gtm-strip" style="margin-top:2rem">
+                <div class="gtm-step">
+                    <div class="gtm-step-num">01</div>
+                    <div class="gtm-step-title">Descubrimiento</div>
+                    <div class="gtm-step-desc">Gracias a nuestro centro educativo articipamos en Ferias FIMA, AGROEXPO, Biocultura. Contamos con redes sociales (Instagram, TikTok), asi como hemos aparecido en la prensa (Aquí la Sierra, COPE, Onda Cero Sierra).</div>
+                </div>
+                <div class="gtm-step">
+                    <div class="gtm-step-num">02</div>
+                    <div class="gtm-step-title">Prueba 60 d&iacute;as gratis</div>
+                    <div class="gtm-step-desc">Los Datos Convencen Solos. Una prueba de 60 dias sin compromisos para que tú mismo compruebes la calidad de nuestro producto.</div>
+                </div>
+                <div class="gtm-step">
+                    <div class="gtm-step-num">03</div>
+                    <div class="gtm-step-title">Adaptación</div>
+                    <div class="gtm-step-desc">A diferencia de la competición, nosotros nos adaptamos al cliente, proporcionandole lo necesario para el correcto funcionamiento del dispositvo en sus condiciones específicas.</div>
+                </div>
+                <div class="gtm-step">
+                    <div class="gtm-step-num">04</div>
+                    <div class="gtm-step-title">Programa de fidelidad</div>
+                    <div class="gtm-step-desc">Contamos con un programa que por cada 3 meses ganas una ventaja canjeable (Analisis Ilimitado durante un mes, Descuentos, etc...).</div>
+                </div>
+            </div>
+        </section>
+        <section id="validacion">
+            <div class="validation-inner">
+                <div class="section-label" style="justify-content:center">Validaci&oacute;n real</div>
+                <h2>No es una idea.<br><strong>Es una realidad probada.</strong></h2>
+                <p class="validation-big">El sistema PLAGNIS nació como misión CanSat lanzada en un cohete real en la <strong style="color:var(--lime)">competición nacional de la ESA 2024-25</strong>. Los sensores, GPS, cámara y el análisis de imagen funcionaron en condiciones reales. Presentadoles nuestro proyecto, el Ayuntamiento de El Escorial nos ha ofrecido ser partner en su programa de prevención de incendios y procesionaria.</p>
+                <div class="press-logos">
+                    <a class="press-logo" href="https://aquienlasierra.es/el-escorial/el-ies-el-escorial-representara-a-madrid-en-la-final-espanola-del-desafio-cansat-de-la-agencia-espacial-europea">Aqu&iacute; en la sierra</a>
+                    <a class="press-logo" href="https://www.cope.es/programas/la-tarde/noticias/satelite-inventado-adolescentes-detecta-plagas-previene-incendios-tamano-lata-refresco-20250526_3157806.html">COPE </a>
+                    <a class="press-logo" href="https://lavozdelasierra.es/2025/04/23/mas-de-uno-sierra-alumnos-del-ies-el-escorial-seleccionados-para-la-competicion-cansat-2025/">Onda Cero Sierra</a>
+                </div>
+            </div>
+        </section>
+        <section id="contacto">
+            <div class="cta-inner">
+                <div class="section-label">Contacto</div>
+                <h2>Prueba PLAGNIS<br>en tu finca. <strong>Gratis.</strong></h2>
+                <p>60 d&iacute;as sin compromiso. Instalamos un nodo en tu parcela o zona forestal y los datos hablan por s&iacute; solos. Sin instalaci&oacute;n el&eacute;ctrica, sin WiFi, sin complicaciones.</p>
+                <div class="cta-links">
+                    <a class="btn-white" href="mailto:plagnis@ieselescorial.org">Solicitar prueba gratuita</a>
+                    <a class="btn-outline-white" href="#producto">Ver especificaciones</a>
+                </div>
+            </div>
+        </section>
+        <footer>
+            <div class="footer-logo">
+                <span>P</span>LAGNIS
+            </div>
+            <div class="footer-info">Equipo PLAGNIS&middot; IES El Escorial &middot; Madrid<br> <a class="footer-info" href="https://www.instagram.com/rasa_.jc?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==">Instagram</a> &middot; <a class="footer-info" href="https://www.tiktok.com/@rasajc">TikTok</a>
+            </div>
+        </footer>
+        <script>
+const cursor=document.getElementById('cursor'),cursorRing=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';setTimeout(()=>{cursorRing.style.left=e.clientX+'px';cursorRing.style.top=e.clientY+'px'},80)});
+document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');cursorRing.classList.add('hover')});el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');cursorRing.classList.remove('hover')})});
+const canvas=document.getElementById('hero-canvas'),ctx=canvas.getContext('2d');
+function resizeCanvas(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight}
+resizeCanvas();window.addEventListener('resize',resizeCanvas);
+const nodes=Array.from({length:28},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*2.5+1,pulse:Math.random()*Math.PI*2}));
+function drawFrame(){ctx.clearRect(0,0,canvas.width,canvas.height);nodes.forEach(n=>{n.x+=n.vx;n.y+=n.vy;n.pulse+=.025;if(n.x<0||n.x>canvas.width)n.vx*=-1;if(n.y<0||n.y>canvas.height)n.vy*=-1});for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<140){ctx.beginPath();ctx.strokeStyle=`rgba(168,213,69,${.18*(1-d/140)})`;ctx.lineWidth=.6;ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke()}}nodes.forEach(n=>{const g=(Math.sin(n.pulse)+1)/2;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=`rgba(168,213,69,${.4+g*.5})`;ctx.fill()});requestAnimationFrame(drawFrame)}
+drawFrame();
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');entry.target.querySelectorAll('.margin-bar-fill').forEach(bar=>{setTimeout(()=>{bar.style.width=bar.dataset.width+'%'},200)})}})},{threshold:.15});
+document.querySelectorAll('.feature-item,.plan-card,section').forEach(el=>observer.observe(el));
+document.querySelectorAll('.margin-bar-fill').forEach(bar=>{const rect=bar.getBoundingClientRect();if(rect.top<window.innerHeight)setTimeout(()=>{bar.style.width=bar.dataset.width+'%'},600)});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})});
+const nav=document.querySelector('nav');window.addEventListener('scroll',()=>{nav.style.background=window.scrollY>60?'rgba(8,15,9,.97)':'linear-gradient(to bottom,rgba(8,15,9,.95) 0%,transparent 100%)'});
+</script>
+    </body>
+</html>
